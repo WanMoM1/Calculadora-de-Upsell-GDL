@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora MLegal + JA | MoradaUno</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --p-dark:   #671E75;
+  --p-mid:    #772583;
+  --p-light:  #B14EB5;
+  --p-pale:   #E2ACD7;
+  --p-bg:     #F7EEF8;
+  --teal:     #00C7B1;
+  --teal-bg:  #E0F9F7;
+  --text:     #12051A;
+  --muted:    #6B6B78;
+  --subtle:   #BCBEC0;
+  --bg:       #F2EEF3;
+  --surface:  #FFFFFF;
+  --border:   rgba(103,30,117,0.11);
+  --border-m: rgba(103,30,117,0.22);
+  --r:        14px;
+  --r-sm:     10px;
+}
+
+body {
+  font-family: 'Figtree', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1rem 5rem;
+}
+
+/* ── Top accent ── */
+.accent-bar { width: 100%; height: 4px; background: linear-gradient(90deg,#671E75,#B14EB5,#E2ACD7); }
+
+/* ── Topbar ── */
+.topbar {
+  width: 100%;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: .85rem 2rem;
+  margin-bottom: 2.25rem;
+}
+
+.logo-lockup { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+
+/* MoradaUno M — envelope shape with inner downward triangle */
+.logo-svg { width: 36px; height: 28px; }
+
+.logo-wordmark { font-size: 19px; font-weight: 800; letter-spacing: -.015em; }
+.logo-wordmark .m { color: #671E75; }
+.logo-wordmark .u { color: #B14EB5; }
+
+.topbar-pill {
+  margin-left: 12px;
+  font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--p-mid); background: var(--p-bg);
+  padding: 3px 10px; border-radius: 20px;
+}
+
+/* ── Page ── */
+.page { width: 100%; max-width: 540px; }
+
+.page-title { font-size: 23px; font-weight: 800; color: var(--p-dark); line-height: 1.2; margin-bottom: .3rem; }
+.page-sub   { font-size: 14px; color: var(--muted); margin-bottom: 1.6rem; line-height: 1.55; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 1.4rem 1.5rem; margin-bottom: 1rem; }
+.card-accent { border-left: 3px solid var(--p-mid); }
+
+.slabel { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--p-mid); margin-bottom: .7rem; }
+
+/* ── Renta input ── */
+.renta-row { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+.currency   { font-size: 26px; font-weight: 600; color: var(--muted); }
+
+#renta-input {
+  font-family: 'Figtree', sans-serif;
+  font-size: 32px; font-weight: 800;
+  border: none; border-bottom: 2px solid var(--p-pale);
+  background: transparent; color: var(--p-dark);
+  width: 200px; padding: 2px 0; outline: none;
+  transition: border-color .2s;
+}
+#renta-input:focus { border-color: var(--p-mid); }
+.mxn { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: var(--p-pale); border-radius: 2px; outline: none; margin-bottom: .35rem;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--p-mid); cursor: pointer;
+  border: 3px solid white; box-shadow: 0 1px 6px rgba(103,30,117,.28);
+  transition: transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--subtle); font-weight: 500; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+
+.badge { display: inline-flex; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; margin-bottom: .6rem; }
+.badge-fixed { background: var(--p-bg);   color: var(--p-dark); }
+.badge-pct   { background: var(--teal-bg); color: #006B5E; }
+
+.price-main     { font-size: 40px; font-weight: 800; color: var(--p-dark); line-height: 1; }
+.price-note     { font-size: 12px; color: var(--subtle); margin-left: 4px; }
+.price-iva-row  { display: flex; align-items: baseline; gap: 6px; margin-top: 7px; }
+.price-iva      { font-size: 20px; font-weight: 600; color: var(--muted); }
+.price-iva-note { font-size: 12px; color: var(--subtle); }
+
+/* ── Upsell grid ── */
+.upsell-intro { font-size: 13px; color: var(--muted); margin-bottom: 1rem; line-height: 1.55; }
+.upsell-grid  { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.upsell-option {
+  border: 1.5px solid var(--border-m);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s;
+}
+.upsell-option:hover { border-color: var(--p-light); box-shadow: 0 2px 14px rgba(103,30,117,.12); }
+.upsell-option.active { border: 2px solid var(--p-mid); box-shadow: 0 2px 18px rgba(103,30,117,.18); }
+
+/* Card header */
+.uopt-head {
+  background: var(--p-bg);
+  padding: .9rem .7rem .75rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  transition: background .2s;
+}
+.upsell-option.active .uopt-head { background: var(--p-mid); }
+
+.uopt-label { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--p-mid); display: block; margin-bottom: 2px; }
+.upsell-option.active .uopt-label { color: rgba(255,255,255,.72); }
+
+.uopt-pct { font-size: 30px; font-weight: 800; color: var(--p-dark); display: block; line-height: 1; }
+.upsell-option.active .uopt-pct { color: #fff; }
+
+.uopt-name { font-size: 12px; font-weight: 700; color: var(--p-dark); display: block; margin-top: 4px; }
+.upsell-option.active .uopt-name { color: rgba(255,255,255,.88); }
+
+/* Card body */
+.uopt-body { padding: .75rem .7rem; background: var(--surface); }
+
+.uopt-coverage { font-size: 11px; color: var(--muted); font-weight: 500; text-align: center; margin-bottom: .6rem; line-height: 1.4; }
+.uopt-coverage strong { color: var(--p-dark); font-weight: 700; }
+
+.uopt-amounts { display: flex; flex-direction: column; gap: 5px; }
+
+.uopt-row {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--bg); border-radius: 6px; padding: .35rem .5rem;
+}
+.upsell-option.active .uopt-row { background: var(--p-bg); }
+
+.uopt-period { font-size: 10px; color: var(--subtle); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.uopt-val    { font-size: 14px; font-weight: 800; color: var(--p-dark); }
+
+.uopt-btn {
+  width: 100%; margin-top: .65rem;
+  padding: .45rem; border: 1.5px solid var(--border-m);
+  border-radius: 6px; background: transparent;
+  font-family: 'Figtree', sans-serif; font-size: 11px; font-weight: 700;
+  color: var(--p-mid); cursor: pointer; text-transform: uppercase;
+  letter-spacing: .05em; transition: background .15s, color .15s;
+}
+.uopt-btn:hover { background: var(--p-bg); }
+.upsell-option.active .uopt-btn { background: var(--p-mid); color: white; border-color: var(--p-mid); }
+
+/* ── Total card ── */
+.total-card {
+  background: var(--p-dark);
+  border-radius: var(--r);
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1rem;
+  color: white;
+}
+.total-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.total-title  { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.total-badge  { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; background: rgba(255,255,255,.12); color: rgba(255,255,255,.8); padding: 3px 10px; border-radius: 20px; }
+
+.total-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.1rem; }
+
+.total-row { display: flex; justify-content: space-between; align-items: center; }
+.total-row-label { font-size: 13px; color: rgba(255,255,255,.7); font-weight: 500; }
+.total-row-val   { font-size: 15px; font-weight: 700; color: white; }
+.total-row-val.muted { color: rgba(255,255,255,.45); font-size: 13px; font-weight: 500; font-style: italic; }
+
+.total-sep { border: none; border-top: 1px solid rgba(255,255,255,.15); margin: .5rem 0; }
+
+.total-sum-row { display: flex; justify-content: space-between; align-items: baseline; }
+.total-sum-label { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: .05em; }
+.total-sum-val   { font-size: 36px; font-weight: 800; color: white; line-height: 1; }
+
+.total-note { font-size: 11px; color: rgba(255,255,255,.45); margin-top: .4rem; text-align: right; }
+
+/* ── Footer ── */
+footer { margin-top: 1.5rem; font-size: 11px; color: var(--subtle); text-align: center; font-weight: 500; }
+footer a { color: var(--p-light); text-decoration: none; }
+
+@media (max-width: 500px) {
+  .page-title { font-size: 20px; }
+  .upsell-grid { grid-template-columns: 1fr; }
+  #renta-input { font-size: 26px; width: 160px; }
+  .price-main { font-size: 32px; }
+  .topbar { padding: .85rem 1rem; }
+  .total-sum-val { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<div class="accent-bar"></div>
+
+<div class="topbar">
+  <a class="logo-lockup" href="#">
+    <!--
+      MoradaUno logo "M":
+      - Outer shape: rectangle-like envelope top (two slanted sides meeting at bottom-center)
+      - Inner cut: downward V / triangle removed from top-center
+      Colors: left half #671E75 (dark purple), right half / inner fill #B14EB5 (light purple)
+    -->
+    <svg class="logo-svg" viewBox="0 0 44 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Full outer envelope shape -->
+      <path d="M0 34V6L22 20L44 6V34H0Z" fill="#671E75"/>
+      <!-- Top-left triangle peak -->
+      <path d="M0 0H20L22 20L0 6V0Z" fill="#671E75"/>
+      <!-- Top-right triangle peak -->
+      <path d="M44 0H24L22 20L44 6V0Z" fill="#B14EB5"/>
+      <!-- Inner lighter left body overlap -->
+      <path d="M0 34V6L22 20V34H0Z" fill="#772583"/>
+    </svg>
+    <span class="logo-wordmark"><span class="m">Morada</span><span class="u">Uno</span></span>
+  </a>
+  <span class="topbar-pill">Calculadora</span>
+</div>
+
+<div class="page">
+  <p class="page-title">MLegal + JA<br>¿Cuánto cuesta?</p>
+  <p class="page-sub">Ingresa el valor mensual de renta y selecciona la cobertura adicional para el propietario.</p>
+
+  <!-- ── Producto base ── -->
+  <div class="card card-accent">
+    <div class="slabel">Valor mensual de renta</div>
+    <div class="renta-row">
+      <span class="currency">$</span>
+      <input type="number" id="renta-input" min="5000" max="200000" step="500" value="15000"/>
+      <span class="mxn">MXN / mes</span>
+    </div>
+    <input type="range" id="renta-slider" min="5000" max="100000" step="500" value="15000"/>
+    <div class="range-labels"><span>$5,000</span><span>$100,000</span></div>
+
+    <hr class="divider">
+
+    <div class="slabel">Precio del producto — MLegal + JA</div>
+    <div id="precio-badge"></div>
+    <div>
+      <span class="price-main" id="precio-sin-iva">—</span>
+      <span class="price-note">sin IVA</span>
+    </div>
+    <div class="price-iva-row">
+      <span class="price-iva" id="precio-con-iva">—</span>
+      <span class="price-iva-note">con IVA (16%)</span>
+    </div>
+  </div>
+
+  <!-- ── Upsell ── -->
+  <div class="card">
+    <div class="slabel">Upsell — cobertura adicional para el propietario</div>
+    <p class="upsell-intro">Porcentaje adicional sobre la renta mensual para cubrir meses de incumplimiento del inquilino. Los montos se actualizan automáticamente con el valor de renta.</p>
+
+    <div class="upsell-grid">
+      <div class="upsell-option" id="opt-1" onclick="selectUpsell(1)">
+        <div class="uopt-head">
+          <span class="uopt-label">Opción 1</span>
+          <span class="uopt-pct">+1%</span>
+          <span class="uopt-name">M3 + JA</span>
+        </div>
+        <div class="uopt-body">
+          <div class="uopt-coverage">Cubre hasta <strong>3 meses</strong> de renta</div>
+          <div class="uopt-amounts">
+            <div class="uopt-row">
+              <span class="uopt-period">Mensual</span>
+              <span class="uopt-val" id="v1-mensual">—</span>
+            </div>
+            <div class="uopt-row">
+              <span class="uopt-period">Anual</span>
+              <span class="uopt-val" id="v1-anual">—</span>
+            </div>
+          </div>
+          <button class="uopt-btn" id="btn-1">Seleccionar</button>
+        </div>
+      </div>
+
+      <div class="upsell-option" id="opt-2" onclick="selectUpsell(2)">
+        <div class="uopt-head">
+          <span class="uopt-label">Opción 2</span>
+          <span class="uopt-pct">+2%</span>
+          <span class="uopt-name">M6 + JA</span>
+        </div>
+        <div class="uopt-body">
+          <div class="uopt-coverage">Cubre hasta <strong>6 meses</strong> de renta</div>
+          <div class="uopt-amounts">
+            <div class="uopt-row">
+              <span class="uopt-period">Mensual</span>
+              <span class="uopt-val" id="v2-mensual">—</span>
+            </div>
+            <div class="uopt-row">
+              <span class="uopt-period">Anual</span>
+              <span class="uopt-val" id="v2-anual">—</span>
+            </div>
+          </div>
+          <button class="uopt-btn" id="btn-2">Seleccionar</button>
+        </div>
+      </div>
+
+      <div class="upsell-option" id="opt-3" onclick="selectUpsell(3)">
+        <div class="uopt-head">
+          <span class="uopt-label">Opción 3</span>
+          <span class="uopt-pct">+3%</span>
+          <span class="uopt-name">M12 + JA</span>
+        </div>
+        <div class="uopt-body">
+          <div class="uopt-coverage">Cubre hasta <strong>12 meses</strong> de renta</div>
+          <div class="uopt-amounts">
+            <div class="uopt-row">
+              <span class="uopt-period">Mensual</span>
+              <span class="uopt-val" id="v3-mensual">—</span>
+            </div>
+            <div class="uopt-row">
+              <span class="uopt-period">Anual</span>
+              <span class="uopt-val" id="v3-anual">—</span>
+            </div>
+          </div>
+          <button class="uopt-btn" id="btn-3">Seleccionar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Total ── -->
+  <div class="total-card">
+    <div class="total-header">
+      <span class="total-title">Resumen de cotización</span>
+      <span class="total-badge" id="total-badge">Sin upsell seleccionado</span>
+    </div>
+    <div class="total-rows">
+      <div class="total-row">
+        <span class="total-row-label">MLegal + JA (con IVA)</span>
+        <span class="total-row-val" id="t-producto">—</span>
+      </div>
+      <div class="total-row">
+        <span class="total-row-label">Upsell anual (con IVA)</span>
+        <span class="total-row-val muted" id="t-upsell">Sin selección</span>
+      </div>
+    </div>
+    <hr class="total-sep">
+    <div class="total-sum-row">
+      <span class="total-sum-label">Total anual</span>
+      <span class="total-sum-val" id="t-total">—</span>
+    </div>
+    <p class="total-note">Precio anual · incluye IVA 16%</p>
+  </div>
+
+  <footer>
+    Precios en MXN · IVA 16% sobre precio base · &copy; 2025 <a href="https://moradauno.com.mx">MoradaUno</a>
+  </footer>
+</div>
+
+<script>
+  let selectedPct = null;
+
+  function fmt(n) {
+    return '$' + Math.round(n).toLocaleString('es-MX');
+  }
+
+  function calcBase(renta) {
+    return renta <= 20000 ? 3879 : renta * 0.20;
+  }
+
+  function updateAll() {
+    const renta   = parseFloat(document.getElementById('renta-input').value) || 0;
+    const sinIva  = calcBase(renta);
+    const conIva  = sinIva * 1.16;
+
+    // Precio base
+    document.getElementById('precio-sin-iva').textContent = fmt(sinIva);
+    document.getElementById('precio-con-iva').textContent = fmt(conIva);
+    document.getElementById('precio-badge').innerHTML = renta <= 20000
+      ? '<span class="badge badge-fixed">Precio fijo</span>'
+      : '<span class="badge badge-pct">20% de la renta</span>';
+
+    // Upsell amounts (always visible)
+    [1, 2, 3].forEach(p => {
+      const mensual = renta * p / 100;
+      const anual   = mensual * 12;
+      document.getElementById('v' + p + '-mensual').textContent = fmt(mensual);
+      document.getElementById('v' + p + '-anual').textContent   = fmt(anual);
+    });
+
+    // Total
+    updateTotal(renta, conIva);
+  }
+
+  function updateTotal(renta, productoConIva) {
+    const tProd = document.getElementById('t-producto');
+    const tUps  = document.getElementById('t-upsell');
+    const tTot  = document.getElementById('t-total');
+    const tBadg = document.getElementById('total-badge');
+
+    tProd.textContent = fmt(productoConIva);
+
+    if (selectedPct !== null) {
+      const upsellAnual = renta * selectedPct / 100 * 12;
+      const nombres = { 1: 'M3 + JA', 2: 'M6 + JA', 3: 'M12 + JA' };
+      tUps.textContent = fmt(upsellAnual);
+      tUps.classList.remove('muted');
+      tTot.textContent = fmt(productoConIva + upsellAnual);
+      tBadg.textContent = nombres[selectedPct];
+    } else {
+      tUps.textContent = 'Sin selección';
+      tUps.classList.add('muted');
+      tTot.textContent = fmt(productoConIva);
+      tBadg.textContent = 'Sin upsell';
+    }
+  }
+
+  function selectUpsell(pct) {
+    selectedPct = pct;
+    [1, 2, 3].forEach(p => {
+      document.getElementById('opt-' + p).classList.toggle('active', p === pct);
+      document.getElementById('btn-' + p).textContent = p === pct ? '✓ Seleccionado' : 'Seleccionar';
+    });
+    const renta  = parseFloat(document.getElementById('renta-input').value) || 0;
+    const sinIva = calcBase(renta);
+    updateTotal(renta, sinIva * 1.16);
+  }
+
+  const slider = document.getElementById('renta-slider');
+  const input  = document.getElementById('renta-input');
+
+  slider.addEventListener('input', () => { input.value = slider.value; updateAll(); });
+  input.addEventListener('input', () => {
+    const v = Math.min(Math.max(parseFloat(input.value) || 5000, 5000), 100000);
+    slider.value = v;
+    updateAll();
+  });
+
+  updateAll();
+</script>
+</body>
+</html>
